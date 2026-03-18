@@ -1,0 +1,36 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ══════════════════════════════════════════════════════════
+   CSS VARS — para valores rgba que Tailwind não suporta
+══════════════════════════════════════════════════════════ */
+:root {
+  --accent-glow:   rgba(90, 89, 171, 0.20);
+  --accent-border: rgba(90, 89, 171, 0.32);
+  --accent-soft:   rgba(90, 89, 171, 0.09);
+  --border-subtle: rgba(90, 89, 171, 0.10);
+  --border-strong: rgba(90, 89, 171, 0.22);
+}
+
+/* ══════════════════════════════════════════════════════════
+   BASE
+══════════════════════════════════════════════════════════ */
+@layer base {
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    @apply bg-surface text-content font-body antialiased;
+  }
+
+  ::selection {
+    background: var(--accent-soft);
+    color: #9291d4;
+  }
+
+  ::-webkit-scrollbar       { width: 5px; }
+  ::-webkit-scrollbar-track { @apply bg-surface; }
+  ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { @apply bg-accent; }
+}
