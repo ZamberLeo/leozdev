@@ -1,7 +1,9 @@
 "use client";
 import { useState, useEffect, useCallback } from "react";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import SectionLabel from "@/components/ui/SectionLabel";
 import { FIXED_GALAXIES, CAROUSEL_GALAXIES, type Galaxy } from "@/data/galaxies";
+import { cardVariant } from "@/lib/motion";
 
 const SLOTS = 2;
 const INTERVAL = 3000;
@@ -10,26 +12,48 @@ function getSlice(pool: Galaxy[], start: number) {
   return Array.from({ length: SLOTS }, (_, i) => pool[(start + i) % pool.length]);
 }
 
-function AreaCard({ galaxy, isCarousel }: { galaxy: Galaxy; isCarousel?: boolean }) {
+function AreaCard({
+  galaxy,
+  isCarousel,
+  index = 0,
+}: {
+  galaxy: Galaxy;
+  isCarousel?: boolean;
+  index?: number;
+}) {
   const [hovered, setHovered] = useState(false);
+  const prefersReduced = useReducedMotion();
+
   return (
-    <article
-      className={`relative overflow-hidden rounded-md p-6 flex flex-col cursor-pointer transition-all duration-200 ${isCarousel ? "animate-card-enter" : ""}`}
+    <motion.article
+      variants={cardVariant}
+      initial={prefersReduced ? false : "hidden"}
+      animate="visible"
+      exit={isCarousel && !prefersReduced ? "exit" : undefined}
+      transition={{ delay: isCarousel || prefersReduced ? 0 : index * 0.07 }}
+      whileHover={prefersReduced ? {} : { y: -3, transition: { duration: 0.2, ease: "easeOut" } }}
+      className="relative overflow-hidden rounded-md p-6 flex flex-col cursor-pointer"
       style={{
         background: hovered ? "#13173a" : "#10132a",
         border: `1px solid ${galaxy.fixed || hovered ? "var(--accent-border)" : "var(--border-subtle)"}`,
-        transform: hovered ? "translateY(-3px)" : "translateY(0)",
         boxShadow: hovered ? "0 16px 48px rgba(0,0,0,0.5)" : "none",
+        transition: "background 0.2s, box-shadow 0.2s, border-color 0.2s",
       }}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
     >
       <div
         className="pointer-events-none absolute inset-0 rounded-md transition-opacity duration-300"
-        style={{ background: "radial-gradient(circle at 20% 20%, var(--accent-glow), transparent 60%)", opacity: hovered ? 1 : 0 }}
+        style={{
+          background: "radial-gradient(circle at 20% 20%, var(--accent-glow), transparent 60%)",
+          opacity: hovered ? 1 : 0,
+        }}
       />
       {galaxy.fixed && (
-        <span className="absolute top-3 right-3 text-[9px] font-bold tracking-[.1em] uppercase px-2 py-[2px] rounded-full text-accent-light" style={{ background: "var(--accent-soft)" }}>
+        <span
+          className="absolute top-3 right-3 text-[9px] font-bold tracking-[.1em] uppercase px-2 py-[2px] rounded-full text-accent-light"
+          style={{ background: "var(--accent-soft)" }}
+        >
           Destaque
         </span>
       )}
@@ -37,7 +61,7 @@ function AreaCard({ galaxy, isCarousel }: { galaxy: Galaxy; isCarousel?: boolean
       <h3 className="font-display text-sm font-semibold mb-1 text-content">{galaxy.name}</h3>
       <p className="text-[11px] leading-[1.65] flex-1 text-content-muted">{galaxy.desc}</p>
       <span className="mt-3 text-[10px] font-semibold tracking-[.06em] uppercase text-accent-light">→ explorar</span>
-    </article>
+    </motion.article>
   );
 }
 
@@ -74,25 +98,46 @@ export default function Galaxies() {
               {Array.from({ length: totalDots }).map((_, i) => (
                 <button
                   key={i}
-                  onClick={() => { setIdx(i * SLOTS); setKey((k) => k + 1); }}
+                  onClick={() => {
+                    setIdx(i * SLOTS);
+                    setKey((k) => k + 1);
+                  }}
                   className="w-[5px] h-[5px] rounded-full transition-all duration-300"
-                  style={{ background: i === activeDot ? "#5A59AB" : "var(--border-strong)", transform: i === activeDot ? "scale(1.3)" : "scale(1)" }}
+                  style={{
+                    background: i === activeDot ? "#5A59AB" : "var(--border-strong)",
+                    transform: i === activeDot ? "scale(1.3)" : "scale(1)",
+                  }}
                   aria-label={`Página ${i + 1}`}
                 />
               ))}
             </div>
-            <span className="text-[11px] text-subtle">{idx + 1}–{Math.min(idx + SLOTS, CAROUSEL_GALAXIES.length)} / {CAROUSEL_GALAXIES.length}</span>
+            <span className="text-[11px] text-subtle">
+              {idx + 1}–{Math.min(idx + SLOTS, CAROUSEL_GALAXIES.length)} / {CAROUSEL_GALAXIES.length}
+            </span>
           </div>
         </div>
 
         <div className="flex gap-5 mb-6 text-[11px] text-subtle">
-          <span className="flex items-center gap-2"><span className="w-2 h-2 rounded-sm inline-block bg-accent opacity-60" />Fixo</span>
-          <span className="flex items-center gap-2"><span className="w-2 h-2 rounded-sm inline-block" style={{ background: "var(--border-strong)" }} />Carrossel · 3s</span>
+          <span className="flex items-center gap-2">
+            <span className="w-2 h-2 rounded-sm inline-block bg-accent opacity-60" />
+            Fixo
+          </span>
+          <span className="flex items-center gap-2">
+            <span className="w-2 h-2 rounded-sm inline-block" style={{ background: "var(--border-strong)" }} />
+            Carrossel · 3s
+          </span>
         </div>
 
+        {/* Grid: cards fixos com stagger na montagem + AnimatePresence no carrossel */}
         <div className="grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))" }}>
-          {FIXED_GALAXIES.map((g) => <AreaCard key={g.id} galaxy={g} />)}
-          {slice.map((g) => <AreaCard key={`${g.id}-${key}`} galaxy={g} isCarousel />)}
+          {FIXED_GALAXIES.map((g, i) => (
+            <AreaCard key={g.id} galaxy={g} index={i} />
+          ))}
+          <AnimatePresence mode="popLayout">
+            {slice.map((g) => (
+              <AreaCard key={`${g.id}-${key}`} galaxy={g} isCarousel />
+            ))}
+          </AnimatePresence>
         </div>
       </div>
     </section>

@@ -24,12 +24,9 @@ git init
 git add .
 git commit -m "feat: initial project setup — coming soon page"
 git branch -M main
-git remote add origin https://github.com/leozamberlan/leozdev.git
+git remote add origin https://github.com/ZamberLeo/leozdev.git
 git push -u origin main
 ```
-
-> ⚠️ Substitua `leozamberlan` pelo seu usuário real do GitHub se for diferente.
-
 ---
 
 ## ETAPA 2 · Deploy na Vercel

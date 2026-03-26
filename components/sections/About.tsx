@@ -1,20 +1,33 @@
+"use client";
+import { motion, useReducedMotion } from "framer-motion";
 import SectionLabel from "@/components/ui/SectionLabel";
+import { fadeInUp, staggerContainer, scrollReveal } from "@/lib/motion";
 
 const SKILLS = [
-  "Next.js","React","TypeScript","Node.js",
-  "Python","SQL","Docker","Figma",
-  "Three.js","Power BI","TensorFlow","Linux",
+  "Next.js", "React", "TypeScript", "Node.js",
+  "Python", "SQL", "Docker", "Figma",
+  "Three.js", "Power BI", "TensorFlow", "Linux",
 ];
 
 export default function About() {
+  const prefersReduced = useReducedMotion();
+
   return (
     <section id="about" className="py-24 px-6 bg-surface" aria-labelledby="about-heading">
       <div className="max-w-5xl mx-auto">
         <SectionLabel number="02" label="Sobre mim" />
-        <div className="grid grid-cols-1 md:grid-cols-[1fr_2fr] gap-12 items-start">
 
+        {/* Stagger container com scrollReveal */}
+        <motion.div
+          className="grid grid-cols-1 md:grid-cols-[1fr_2fr] gap-12 items-start"
+          variants={prefersReduced ? undefined : staggerContainer}
+          {...(prefersReduced ? {} : scrollReveal)}
+        >
           {/* Avatar */}
-          <div className="flex justify-center md:justify-start">
+          <motion.div
+            className="flex justify-center md:justify-start"
+            variants={prefersReduced ? undefined : fadeInUp}
+          >
             <div
               className="w-40 h-40 md:w-52 md:h-52 rounded-md flex items-center justify-center text-4xl bg-card"
               style={{ border: "1px solid var(--border-strong)" }}
@@ -22,10 +35,10 @@ export default function About() {
             >
               🧑‍🚀
             </div>
-          </div>
+          </motion.div>
 
           {/* Bio */}
-          <div>
+          <motion.div variants={prefersReduced ? undefined : fadeInUp}>
             <h2 id="about-heading" className="font-display text-2xl sm:text-3xl font-bold mb-4 text-content">
               Leonardo Zamberlan
             </h2>
@@ -46,8 +59,8 @@ export default function About() {
                 </span>
               ))}
             </div>
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
       </div>
     </section>
   );
